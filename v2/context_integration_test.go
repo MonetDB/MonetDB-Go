@@ -5,11 +5,11 @@
 package monetdb
 
 import (
-	"database/sql"
 	"context"
+	"database/sql"
 	"testing"
 )
-  
+
 func TestContextDBIntegration(t *testing.T) {
 	// This test verifies that the *Context methods work without the monetdb driver having
 	// to implement anything specific. This means that any value in the context is not used
@@ -17,10 +17,10 @@ func TestContextDBIntegration(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
 	}
- 
+
 	var (
 		ctx context.Context
-		db  *sql.DB		
+		db  *sql.DB
 	)
 
 	db, err := sql.Open("monetdb", "monetdb:monetdb@localhost:50000/monetdb")
@@ -33,7 +33,7 @@ func TestContextDBIntegration(t *testing.T) {
 	if pingErr := db.PingContext(ctx); pingErr != nil {
 		t.Fatal(pingErr)
 	}
- 
+
 	t.Run("Exec create table", func(t *testing.T) {
 		result, err := db.ExecContext(ctx, "create table test1 ( name varchar(16))")
 		if err != nil {
@@ -57,7 +57,7 @@ func TestContextDBIntegration(t *testing.T) {
 			t.Errorf("Unexpected number of rows %d", nRows)
 		}
 	})
- 
+
 	t.Run("Exec insert row", func(t *testing.T) {
 		result, err := db.ExecContext(ctx, "insert into test1 values ( 'name1' )")
 		if err != nil {
@@ -110,7 +110,7 @@ func TestContextDBIntegration(t *testing.T) {
 		if rows == nil {
 			t.Fatal("empty result")
 		}
-		columnlist, err  := rows.Columns()
+		columnlist, err := rows.Columns()
 		if err != nil {
 			t.Error(err)
 		}
@@ -130,7 +130,7 @@ func TestContextDBIntegration(t *testing.T) {
 		}
 		defer rows.Close()
 	})
- 
+
 	t.Run("Exec drop table", func(t *testing.T) {
 		result, err := db.ExecContext(ctx, "drop table test1")
 		if err != nil {
@@ -156,16 +156,16 @@ func TestContextDBIntegration(t *testing.T) {
 	})
 }
 func TestContextConnIntegration(t *testing.T) {
-	// This test verifies that you can request a connection object and use that to 
+	// This test verifies that you can request a connection object and use that to
 	// run queries. But the preferred way is to use the DB object directly, according
 	// to the documentation.
 	if testing.Short() {
 		t.Skip("skipping integration test")
 	}
- 
+
 	var (
 		ctx context.Context
-		db  *sql.DB		
+		db  *sql.DB
 	)
 
 	db, err := sql.Open("monetdb", "monetdb:monetdb@localhost:50000/monetdb")
@@ -178,7 +178,7 @@ func TestContextConnIntegration(t *testing.T) {
 	if pingErr := db.PingContext(ctx); pingErr != nil {
 		t.Fatal(pingErr)
 	}
- 
+
 	t.Run("Exec create table", func(t *testing.T) {
 		conn, err := db.Conn(ctx)
 		if err != nil {
@@ -189,7 +189,7 @@ func TestContextConnIntegration(t *testing.T) {
 		if pingErr := conn.PingContext(ctx); pingErr != nil {
 			t.Fatal(pingErr)
 		}
-	
+
 		result, err := conn.ExecContext(ctx, "create table test1 ( name varchar(16))")
 		if err != nil {
 			t.Fatal(err)
@@ -212,7 +212,7 @@ func TestContextConnIntegration(t *testing.T) {
 			t.Errorf("Unexpected number of rows %d", nRows)
 		}
 	})
- 
+
 	t.Run("Exec insert row", func(t *testing.T) {
 		conn, err := db.Conn(ctx)
 		if err != nil {
@@ -277,7 +277,7 @@ func TestContextConnIntegration(t *testing.T) {
 		if rows == nil {
 			t.Fatal("empty result")
 		}
-		columnlist, err  := rows.Columns()
+		columnlist, err := rows.Columns()
 		if err != nil {
 			t.Error(err)
 		}
@@ -297,7 +297,7 @@ func TestContextConnIntegration(t *testing.T) {
 		}
 		defer rows.Close()
 	})
- 
+
 	t.Run("Exec drop table", func(t *testing.T) {
 		conn, err := db.Conn(ctx)
 		if err != nil {
@@ -334,7 +334,7 @@ func TestContextTxIntegration(t *testing.T) {
 
 	var (
 		ctx context.Context
-		db  *sql.DB		
+		db  *sql.DB
 	)
 
 	db, err := sql.Open("monetdb", "monetdb:monetdb@localhost:50000/monetdb")
@@ -424,7 +424,7 @@ func TestContextStmtIntegration(t *testing.T) {
 
 	var (
 		ctx context.Context
-		db  *sql.DB		
+		db  *sql.DB
 	)
 
 	db, err := sql.Open("monetdb", "monetdb:monetdb@localhost:50000/monetdb")
@@ -437,7 +437,7 @@ func TestContextStmtIntegration(t *testing.T) {
 	if pingErr := db.PingContext(ctx); pingErr != nil {
 		t.Fatal(pingErr)
 	}
- 
+
 	t.Run("Exec create table", func(t *testing.T) {
 		_, err := db.ExecContext(ctx, "create table test3 ( id int, name varchar(16))")
 		if err != nil {
@@ -456,7 +456,7 @@ func TestContextStmtIntegration(t *testing.T) {
 		if stmt == nil {
 			t.Fatal("Statement is nil")
 		}
-		result, err := stmt.ExecContext(ctx, 1, "name1" )
+		result, err := stmt.ExecContext(ctx, 1, "name1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -502,7 +502,7 @@ func TestContextStmtIntegration(t *testing.T) {
 			var id int
 			var name string
 			if err := rows.Scan(&id, &name); err != nil {
-			 t.Error(err)
+				t.Error(err)
 			}
 		}
 		if err := rows.Err(); err != nil {
@@ -513,7 +513,7 @@ func TestContextStmtIntegration(t *testing.T) {
 	t.Run("Get Columns", func(t *testing.T) {
 		stmt, err := db.PrepareContext(ctx, "select * from test3 where id = ?")
 		if err != nil {
-			t.Logf(err.Error())
+			t.Log(err.Error())
 		}
 		defer stmt.Close()
 
@@ -529,9 +529,9 @@ func TestContextStmtIntegration(t *testing.T) {
 		if rows == nil {
 			t.Fatal("query returned empty result")
 		}
-		columnlist, err  := rows.Columns()
+		columnlist, err := rows.Columns()
 		if err != nil {
-			t.Logf(err.Error())
+			t.Log(err.Error())
 		}
 		for i, column := range columnlist {
 			if i == 0 && column != "id" {
@@ -540,7 +540,7 @@ func TestContextStmtIntegration(t *testing.T) {
 			if i == 1 && column != "name" {
 				t.Errorf("Name of column %d not correct", i)
 			}
-		} 
+		}
 	})
 
 	t.Run("Exec drop table", func(t *testing.T) {
@@ -582,7 +582,7 @@ func TestContextRowIntegration(t *testing.T) {
 	})
 
 	t.Run("Exec insert row", func(t *testing.T) {
-		result, err := db.ExecContext(ctx, "insert into test2 values ( 1, 'name1' )");
+		result, err := db.ExecContext(ctx, "insert into test2 values ( 1, 'name1' )")
 		if err != nil {
 			t.Fatal(err)
 		}

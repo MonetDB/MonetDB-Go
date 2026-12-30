@@ -442,7 +442,8 @@ func TestDateTimeRowsIntegration(t *testing.T) {
         SELECT
             DATE '2026-12-28',
             TIME '14:30:00',
-            TIMESTAMP '2026-12-28 14:30:00'
+            TIMESTAMP '2026-12-28 14:30:00',
+			TIMESTAMPTZ '2026-12-28 14:30:00.123456+02:00'
     `)
     if err != nil {
         t.Fatal(err)
@@ -454,12 +455,13 @@ func TestDateTimeRowsIntegration(t *testing.T) {
     }
 
     var (
-        gotDate      time.Time
-        gotTime      time.Time
-        gotTimestamp time.Time
+        gotDate        time.Time
+        gotTime        time.Time
+        gotTimestamp   time.Time
+        gotTimestamptz time.Time
     )
 
-    if err := rows.Scan(&gotDate, &gotTime, &gotTimestamp); err != nil {
+    if err := rows.Scan(&gotDate, &gotTime, &gotTimestamp, &gotTimestamptz); err != nil {
         t.Fatalf("failed to scan DATE/TIME values: %v", err)
     }
 
@@ -482,6 +484,11 @@ func TestDateTimeRowsIntegration(t *testing.T) {
             name: "TIMESTAMP",
             got:  gotTimestamp,
             want: time.Date(2026, 12, 28, 14, 30, 0, 0, time.UTC),
+        },
+        {
+            name: "TIMESTAMPTZ",
+            got:  gotTimestamptz,
+            want: time.Date(2026, 12, 28, 12, 30, 0, 123456000, time.UTC),
         },
     }
 

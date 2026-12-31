@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 	"testing"
+	"time"
 )
 
 func TestRowsIntegration(t *testing.T) {
@@ -420,4 +421,90 @@ func TestColumnTypesIntegration(t *testing.T) {
 		})
 	}
 	defer db.Close()
+}
+
+func TestDateTimeRowsIntegration(t *testing.T) {
+    if testing.Short() {
+        t.Skip("skipping integration test")
+    }
+
+    db, err := sql.Open("monetdb", "monetdb:monetdb@localhost:50000/monetdb")
+    if err != nil {
+        t.Fatal(err)
+    }
+    defer db.Close()
+
+    if err := db.Ping(); err != nil {
+        t.Fatal(err)
+    }
+
+    rows, err := db.Query(`
+        SELECT
+            DATE '2026-12-28',
+            TIME '14:30:00',
+            TIMESTAMP '2026-12-28 14:30:00',
+			TIMESTAMPTZ '2026-12-28 14:30:00.123456+02:00'
+    `)
+    if err != nil {
+        t.Fatal(err)
+    }
+    defer rows.Close()
+
+    if !rows.Next() {
+        t.Fatalf("expected one row, got none: %v", rows.Err())
+    }
+
+    var (
+        gotDate        time.Time
+        gotTime        time.Time
+        gotTimestamp   time.Time
+        gotTimestamptz time.Time
+    )
+
+    if err := rows.Scan(&gotDate, &gotTime, &gotTimestamp, &gotTimestamptz); err != nil {
+        t.Fatalf("failed to scan DATE/TIME values: %v", err)
+    }
+
+    tests := []struct {
+        name string
+        got  time.Time
+        want time.Time
+    }{
+        {
+            name: "DATE",
+            got:  gotDate,
+            want: time.Date(2026, 12, 28, 0, 0, 0, 0, time.UTC),
+        },
+        {
+            name: "TIME",
+            got:  gotTime,
+            want: time.Date(1970, 1, 1, 14, 30, 0, 0, time.UTC),
+        },
+        {
+            name: "TIMESTAMP",
+            got:  gotTimestamp,
+            want: time.Date(2026, 12, 28, 14, 30, 0, 0, time.UTC),
+        },
+        {
+            name: "TIMESTAMPTZ",
+            got:  gotTimestamptz,
+            want: time.Date(2026, 12, 28, 12, 30, 0, 123456000, time.UTC),
+        },
+    }
+
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            if !tt.got.Equal(tt.want) {
+                t.Errorf("got %v, want %v", tt.got, tt.want)
+            }
+        })
+    }
+
+    if rows.Next() {
+        t.Error("expected exactly one row")
+    }
+
+    if err := rows.Err(); err != nil {
+        t.Fatal(err)
+    }
 }

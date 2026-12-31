@@ -2,13 +2,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
- package monetdb
+package monetdb
 
- import (
-	 "database/sql"
-	 "testing"
- )
- 
+import (
+	"database/sql"
+	"testing"
+)
+
 func TestStmtIntegration(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
@@ -38,7 +38,7 @@ func TestStmtIntegration(t *testing.T) {
 		if stmt == nil {
 			t.Fatal("Statement is nil")
 		}
-		result, err := stmt.Exec(1, "name1" )
+		result, err := stmt.Exec(1, "name1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -81,7 +81,7 @@ func TestStmtIntegration(t *testing.T) {
 			var id int
 			var name string
 			if err := rows.Scan(&id, &name); err != nil {
-			 t.Error(err)
+				t.Error(err)
 			}
 		}
 		if err := rows.Err(); err != nil {
@@ -94,7 +94,7 @@ func TestStmtIntegration(t *testing.T) {
 	t.Run("Get Columns", func(t *testing.T) {
 		stmt, err := db.Prepare("select * from test3 where id = ?")
 		if err != nil {
-			t.Logf(err.Error())
+			t.Log(err.Error())
 		}
 		if stmt == nil {
 			t.Fatal("Statement is nil")
@@ -106,9 +106,9 @@ func TestStmtIntegration(t *testing.T) {
 		if rows == nil {
 			t.Fatal("query returned empty result")
 		}
-		columnlist, err  := rows.Columns()
+		columnlist, err := rows.Columns()
 		if err != nil {
-			t.Logf(err.Error())
+			t.Log(err.Error())
 		}
 		for i, column := range columnlist {
 			if i == 0 && column != "id" {
@@ -117,7 +117,7 @@ func TestStmtIntegration(t *testing.T) {
 			if i == 1 && column != "name" {
 				t.Errorf("Name of column %d not correct", i)
 			}
-		} 
+		}
 		defer rows.Close()
 		defer stmt.Close()
 	})

@@ -80,9 +80,17 @@ func (r *Rows) Next(dest []driver.Value) error {
 	}
 
 	for i, v := range r.rows[r.rowNum-r.offset] {
-		if vv, ok := v.(string); ok {
+		switch vv := v.(type) {
+		case string:
 			dest[i] = []byte(vv)
-		} else {
+
+		case mapi.Date:
+			dest[i] = vv.Time()
+
+		case mapi.Time:
+			dest[i] = vv.Time()
+
+		default:
 			dest[i] = v
 		}
 	}
